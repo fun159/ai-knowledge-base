@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>智答库</title>
+    <style>
+        body {
+            max-width: 800px;
+            margin: 40px auto;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 10px 24px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #answer {
+            margin-top: 24px;
+            padding: 16px;
+            background: #f5f5f5;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>智答库</h1>
+    <h2>上传知识库文档</h2>
+
+    <input type="file" id="fileInput" accept=".txt">
+    <button onclick="uploadDocument()">上传文档</button>
+
+    <div id="uploadResult"></div>
+    <hr>
+    <p>基于个人知识库的 AI 问答系统</p>
+
+    <textarea id="question" placeholder="请输入你的问题"></textarea>
+    <br>
+    <button onclick="askQuestion()">开始提问</button>
+
+    <div id="answer">答案会显示在这里</div>
+    <h2>最近问答</h2>
+
+    <button onclick="loadHistory()">查看历史记录</button>
+
+    <div id="history"></div>
+
+    <script>
+        async function askQuestion() {
+            const question = document.getElementById("question").value.trim();
+            const answerBox = document.getElementById("answer");
+
+            if (!question) {
+                answerBox.textContent = "请输入问题";
+                return;
+            }
+
+            answerBox.textContent = "正在思考，请稍候……";
+
+            const response = await fetch(
+                `/ask?question=${encodeURIComponent(question)}`
+            );
+
+            const data = await response.json();
+
+            answerBox.textContent =
+                data.answer +
+                "\n\n来源：" +
+                (data.sources || []).join("、");
+        }
+        async function uploadDocument() {
+    const fileInput = document.getElementById("fileInput");
+    const resultBox = document.getElementById("uploadResult");
+
+    if (!fileInput.files.length) {
+        resultBox.textContent = "请选择一个 TXT 文件";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+
+    resultBox.textContent = "正在上传……";
+
+    const response = await fetch("/documents/upload", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+        resultBox.textContent =
+            `上传成功并自动处理：${data.filename}，共 ${data.chunk_count} 个文本块。`;
+
+    } else {
+        resultBox.textContent =
+            `上传失败：${data.detail || "未知错误"}`;
+    }
+}
+async function loadHistory() {
+    const historyBox = document.getElementById("history");
+
+    const response = await fetch("/history");
+    const data = await response.json();
+
+    if (!data.history.length) {
+        historyBox.textContent = "暂无问答记录";
+        return;
+    }
+
+    historyBox.innerHTML = data.history.map(item => `
+        <div style="margin-top: 16px; padding: 12px; background: #f5f5f5;">
+            <strong>问题：</strong>${item.question}<br>
+            <strong>答案：</strong>${item.answer}<br>
+            <small>${item.created_at}</small>
+        </div>
+    `).join("");
+}
+    </script>
+
+</body>
+</html>
