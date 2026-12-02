@@ -1,0 +1,41 @@
+{
+  "dataset_id": "acm2604396-frozen-test-v1",
+  "dataset_sha256": "151F45DB1328B1DF1EB87D21312E93A0CD49CF3F817142B4A597CA75A52A4AAE",
+  "evaluated_at": "2026-10-28",
+  "k": 5,
+  "status": "frozen_reported_no_tuning",
+  "case_count": 20,
+  "answerable_case_count": 15,
+  "no_answer_case_count": 5,
+  "metrics": {
+    "keyword": {
+      "hit_rate": 0.6666666666666666,
+      "recall": 0.6333333333333333,
+      "mean_reciprocal_rank": 0.5388888888888889,
+      "no_answer_accuracy": 0.0,
+      "average_latency_ms": 11.09835000243038,
+      "p95_latency_ms": 13.584300002548844
+    },
+    "hybrid_rrf": {
+      "hit_rate": 0.4,
+      "recall": 0.4,
+      "mean_reciprocal_rank": 0.1722222222222222,
+      "no_answer_accuracy": 0.2,
+      "average_latency_ms": 990.1490099990042,
+      "p95_latency_ms": 41.55449999962002
+    },
+    "hybrid_rrf_reranked": {
+      "hit_rate": 0.8,
+      "recall": 0.7666666666666667,
+      "mean_reciprocal_rank": 0.4022222222222222,
+      "no_answer_accuracy": 0.2,
+      "average_latency_ms": 1734.2613899993012,
+      "p95_latency_ms": 1185.496999998577
+    }
+  },
+  "interpretation": {
+    "reranker_hit_gain_vs_rrf_percentage_points": 40.0,
+    "reranker_mrr_gain_vs_rrf": 0.23,
+    "known_limitation": "Frozen hard-negative no-answer accuracy is only 20%; thresholds were not changed after observing this result."
+  }
+}

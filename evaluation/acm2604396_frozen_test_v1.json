@@ -1,0 +1,31 @@
+{
+  "dataset_id": "acm2604396-frozen-test-v1",
+  "document": "ACM2604396.pdf",
+  "description": "从未参与阈值、信号或模型选择的冻结测试集。",
+  "created_at": "2026-10-28",
+  "frozen": true,
+  "purpose": "final_test_only",
+  "cases": [
+    {"question": "介质 A 的原始长度和半径分别是多少？", "category": "fact", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 24}]},
+    {"question": "为什么问题三先在整数介质数量上搜索，再换算为体积分数？", "category": "method", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 24}]},
+    {"question": "模型如何生成介质 A 在三维空间中的各向同性方向？", "category": "method", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 19}]},
+    {"question": "同一根介质被边界切分并回卷后，为什么各片段不会自动建立连接？", "category": "method", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 19}]},
+    {"question": "蒙特卡洛求解为什么先按片段中点距离筛选，再计算有限线段最短距离？", "category": "method", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 20}]},
+    {"question": "四种体积分数对应的 95% Wilson 置信区间分别是什么？", "category": "multi_hop", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 21}]},
+    {"question": "第 1 组微结构中阻断继续传播的是哪一对介质，最终判定是什么？", "category": "multi_hop", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 18}]},
+    {"question": "判断第 2、3 组完整路径有效时，首尾介质和相邻介质分别要满足什么条件？", "category": "method", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 18}]},
+    {"question": "序贯抽样为什么把主要计算资源集中在 90% 临界值附近？", "category": "method", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 26}]},
+    {"question": "608 根介质 A 的 6000 次模拟中导通了多少次，置信区间是多少？", "category": "fact", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 28}, {"filename": "ACM2604396.pdf", "chunk_index": 29}]},
+    {"question": "单个 B 的成本约为单根 A 的几分之一，为什么仍不能只按单价选择填料？", "category": "multi_hop", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 31}]},
+    {"question": "B-B 接触的球心距离阈值是多少，跨界球冠为什么还要做凸集投影复核？", "category": "multi_hop", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 32}]},
+    {"question": "介质数量增加时导通概率的单调性，如何用于混合填料方案搜索？", "category": "method", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 33}]},
+    {"question": "最优方案为什么只使用 1 个 B，它在方案中主要起什么作用？", "category": "summary", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 36}]},
+    {"question": "为什么论文用 Wilson 置信下限而不是导通概率点估计来判断可靠性？", "category": "summary", "answerable": true, "relevant_sources": [{"filename": "ACM2604396.pdf", "chunk_index": 39}]},
+
+    {"question": "论文固定的蒙特卡洛随机种子具体数值是多少？", "category": "unanswerable", "answerable": false, "relevant_sources": []},
+    {"question": "完整运行一次 12000 次蒙特卡洛模拟实际耗时多少秒？", "category": "unanswerable", "answerable": false, "relevant_sources": []},
+    {"question": "左右电极之间施加的电压具体是多少伏？", "category": "unanswerable", "answerable": false, "relevant_sources": []},
+    {"question": "介质 A 和介质 B 的电导率分别是多少西门子每米？", "category": "unanswerable", "answerable": false, "relevant_sources": []},
+    {"question": "论文原始模拟数据的公开下载网址是什么？", "category": "unanswerable", "answerable": false, "relevant_sources": []}
+  ]
+}

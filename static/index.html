@@ -2,131 +2,1620 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>智答库</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智答库 Pro</title>
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            max-width: 800px;
-            margin: 40px auto;
-            font-family: Arial, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            color: #1e293b;
+            background:
+                radial-gradient(circle at top left, #dbeafe, transparent 35%),
+                linear-gradient(135deg, #eef2ff, #f8fafc);
+        }
+
+        .container {
+            width: min(960px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 42px 0;
+        }
+
+        .header {
+            margin-bottom: 28px;
+        }
+
+        .logo {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 999px;
+            color: #4338ca;
+            background: #e0e7ff;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        h1 {
+            margin: 18px 0 8px;
+            color: #312e81;
+            font-size: clamp(32px, 6vw, 52px);
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: #64748b;
+            font-size: 17px;
+        }
+
+        .workspace-bar {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr repeat(3, auto);
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 20px;
+            padding: 16px 18px;
+            border: 1px solid #c7d2fe;
+            border-radius: 16px;
+            background: rgba(238, 242, 255, 0.92);
+        }
+
+        .workspace-bar button {
+            margin-top: 0;
+            white-space: nowrap;
+        }
+
+        .api-key-controls {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .workspace-status {
+            grid-column: 1 / -1;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 20px;
+        }
+
+        .card {
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 18px 45px rgba(51, 65, 85, 0.12);
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            margin: 0 0 8px;
+            color: #3730a3;
+            font-size: 21px;
+        }
+
+        .card-description {
+            margin: 0 0 18px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px dashed #a5b4fc;
+            border-radius: 12px;
+            color: #475569;
+            background: #f8fafc;
         }
 
         textarea {
             width: 100%;
-            height: 100px;
-            padding: 10px;
-            font-size: 16px;
+            min-height: 150px;
+            padding: 15px;
+            resize: vertical;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            outline: none;
+            color: #1e293b;
+            background: #f8fafc;
+            font: inherit;
+            line-height: 1.6;
+            transition: 0.2s;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            color: #1e293b;
+            background: #f8fafc;
+            font: inherit;
+        }
+
+        textarea:focus,
+        input[type="file"]:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px #e0e7ff;
         }
 
         button {
-            margin-top: 12px;
-            padding: 10px 24px;
-            font-size: 16px;
+            margin-top: 14px;
+            padding: 11px 22px;
+            border: 0;
+            border-radius: 11px;
+            color: white;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result {
+            min-height: 68px;
+            margin-top: 18px;
+            padding: 15px;
+            border-radius: 12px;
+            color: #334155;
+            background: #f1f5f9;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .version-toolbar {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .version-toolbar button {
+            margin-top: 0;
+            white-space: nowrap;
+        }
+
+        .version-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .version-group {
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .version-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 0;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .version-row:first-child {
+            border-top: 0;
+        }
+
+        .version-meta {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .current-badge {
+            display: inline-block;
+            margin-left: 7px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            color: #166534;
+            background: #dcfce7;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .version-row button {
+            margin-top: 0;
+            padding: 7px 12px;
+            font-size: 13px;
+        }
+
+        .answer {
+            border-left: 4px solid #6366f1;
+        }
+
+        .citation-link {
+            display: inline;
+            padding: 1px 5px;
+            border: 0;
+            border-radius: 5px;
+            color: #4338ca;
+            background: #e0e7ff;
+            font: inherit;
+            font-weight: 700;
             cursor: pointer;
         }
 
-        #answer {
-            margin-top: 24px;
-            padding: 16px;
-            background: #f5f5f5;
+        .citation-link:hover {
+            background: #c7d2fe;
+        }
+
+        .source {
+            margin-top: 14px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .evidence {
+            margin-top: 10px;
+        }
+
+        .evidence summary {
+            cursor: pointer;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .evidence-item {
+            margin-top: 8px;
+            padding: 10px;
+            border-radius: 8px;
+            color: #475569;
+            background: #f8fafc;
+            font-size: 13px;
+            line-height: 1.6;
             white-space: pre-wrap;
+        }
+
+        .evidence-item.cited {
+            border-left: 3px solid #6366f1;
+            background: #eef2ff;
+        }
+
+        .evidence-item.focused {
+            outline: 3px solid rgba(99, 102, 241, 0.28);
+        }
+
+        .evidence-reference {
+            display: inline-block;
+            margin-right: 6px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            color: #4338ca;
+            background: #e0e7ff;
+            font-weight: 700;
+        }
+
+        .citation-status {
+            margin-top: 7px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .history-card {
+            margin-top: 20px;
+        }
+
+        .evaluation-card {
+            margin-top: 20px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .metric-card {
+            padding: 12px;
+            border-radius: 10px;
+            color: #475569;
+            background: #f8fafc;
+            font-size: 12px;
+        }
+
+        .metric-card strong {
+            display: block;
+            margin-top: 4px;
+            color: #312e81;
+            font-size: 20px;
+        }
+
+        .history-action {
+            width: auto;
+            margin: 9px 0 0;
+            padding: 7px 12px;
+            background: #64748b;
+        }
+
+        .evaluation-form {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 12px;
+        }
+
+        .evaluation-form .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: 6px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .evaluation-case {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .evaluation-case button {
+            flex: 0 0 auto;
+            margin: 0;
+            padding: 7px 12px;
+            background: #64748b;
+        }
+
+        .metrics-table {
+            width: 100%;
+            margin-top: 12px;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .metrics-table th,
+        .metrics-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: right;
+        }
+
+        .metrics-table th:first-child,
+        .metrics-table td:first-child {
+            text-align: left;
+        }
+
+        .history-item {
+            margin-top: 12px;
+            padding: 15px;
+            border-left: 4px solid #8b5cf6;
+            border-radius: 12px;
+            background: #f8fafc;
+            line-height: 1.7;
+        }
+
+        .history-question {
+            color: #312e81;
+            font-weight: bold;
+        }
+
+        .history-answer {
+            margin-top: 6px;
+            color: #475569;
+            white-space: pre-wrap;
+        }
+
+        .history-time {
+            margin-top: 8px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .status {
+            margin-top: 12px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        @media (max-width: 760px) {
+            .container {
+                padding: 25px 0;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .evaluation-form {
+                grid-template-columns: 1fr;
+            }
+
+            .evaluation-form .full-width {
+                grid-column: auto;
+            }
+
+            .metric-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .version-toolbar {
+                grid-template-columns: 1fr;
+            }
+
+            .workspace-bar {
+                grid-template-columns: 1fr;
+            }
+
+            .workspace-status {
+                grid-column: auto;
+            }
         }
     </style>
 </head>
+
 <body>
-    <h1>智答库</h1>
-    <h2>上传知识库文档</h2>
+    <main class="container">
+        <header class="header">
+            <span class="logo">AI KNOWLEDGE BASE</span>
+            <h1>智答库 Pro</h1>
+            <p class="subtitle">让你的文档成为可以对话的知识库</p>
+        </header>
 
-    <input type="file" id="fileInput" accept=".txt">
-    <button onclick="uploadDocument()">上传文档</button>
+        <section class="workspace-bar">
+            <div>
+                <label class="field-label" for="knowledgeBaseSelect">当前知识库</label>
+                <select id="knowledgeBaseSelect" onchange="switchKnowledgeBase()">
+                    <option value="">正在加载知识库……</option>
+                </select>
+            </div>
+            <form onsubmit="event.preventDefault(); saveApiKey()">
+                <label class="field-label" for="apiKeyInput">访问密钥（启用认证时填写）</label>
+                <div class="api-key-controls">
+                    <input id="apiKeyInput" type="password" autocomplete="off" placeholder="X-API-Key">
+                    <button type="submit">应用密钥</button>
+                </div>
+            </form>
+            <button onclick="createKnowledgeBase()">新建知识库</button>
+            <button id="createUserButton" hidden onclick="createPlatformUser()">新建用户</button>
+            <button id="manageMembersButton" hidden onclick="manageMembers()">成员管理</button>
+            <div id="workspaceStatus" class="workspace-status">正在读取访问身份与知识库……</div>
+        </section>
 
-    <div id="uploadResult"></div>
-    <hr>
-    <p>基于个人知识库的 AI 问答系统</p>
+        <section class="grid">
+            <div class="card">
+                <h2>上传知识文档</h2>
+                <p class="card-description">
+                    支持批量选择 PDF、DOCX、TXT 与 Markdown；系统会在后台逐份解析、分段并建立混合检索索引。
+                </p>
 
-    <textarea id="question" placeholder="请输入你的问题"></textarea>
-    <br>
-    <button onclick="askQuestion()">开始提问</button>
+                <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown">
+                <button id="uploadButton" onclick="uploadDocument()">
+                    上传文档
+                </button>
 
-    <div id="answer">答案会显示在这里</div>
-    <h2>最近问答</h2>
+                <div id="uploadResult" class="result">
+                    等待上传文件……
+                </div>
+                <button id="retryJobButton" hidden onclick="retryLastIngestionJob()">
+                    重试失败文件
+                </button>
+            </div>
 
-    <button onclick="loadHistory()">查看历史记录</button>
+            <div class="card">
+                <h2>AI 智能问答</h2>
+                <p class="card-description">
+                    通过关键词与语义向量召回候选，RRF 融合并由 CrossEncoder 重排序，再由 AI 基于证据回答。
+                </p>
 
-    <div id="history"></div>
+                <textarea
+                    id="question"
+                    placeholder="例如：FastAPI 是什么？"
+                ></textarea>
+
+                <button id="askButton" onclick="askQuestion()">
+                    开始提问
+                </button>
+
+                <div id="answer" class="result answer">
+                    答案会显示在这里
+                </div>
+
+                <div id="source" class="source"></div>
+                <div id="evidence" class="evidence"></div>
+            </div>
+        </section>
+
+        <section class="card history-card">
+            <h2>文档版本管理</h2>
+            <p class="card-description">
+                同一文档可保留多个历史版本。主问答只检索标记为“当前”的版本；旧版本仍可查看、回滚并继续用于既有评测集。
+            </p>
+            <div class="version-toolbar">
+                <div>
+                    <label class="field-label" for="versionBaseDocument">基于哪个版本更新</label>
+                    <select id="versionBaseDocument"></select>
+                </div>
+                <div>
+                    <label class="field-label" for="versionFileInput">新版本文件</label>
+                    <input type="file" id="versionFileInput" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown">
+                </div>
+                <div>
+                    <label class="field-label" for="versionLabel">版本说明</label>
+                    <input type="text" id="versionLabel" maxlength="100" placeholder="例如：补充公式与页码">
+                </div>
+                <button id="versionUploadButton" onclick="uploadDocumentVersion()">上传新版本</button>
+            </div>
+            <div id="versionResult" class="status">正在加载文档版本……</div>
+            <div id="documentVersions" class="version-list"></div>
+        </section>
+
+        <section class="card history-card">
+            <h2>问答历史</h2>
+            <p class="card-description">
+                查看最近保存的问题和回答。
+            </p>
+
+            <button onclick="loadHistory()">刷新历史记录</button>
+            <div id="history" class="status">点击按钮查看历史记录</div>
+        </section>
+
+        <section id="generationEvaluationCard" class="card evaluation-card">
+            <h2>回答质量评测</h2>
+            <p class="card-description">
+                自动统计引用合规、拒答、延迟和 Token；人工标注忠实度、完整性、引用正确性与幻觉。评分数据仅保存在本地数据库。
+            </p>
+
+            <div id="generationMetrics" class="metric-grid"></div>
+
+            <div class="evaluation-form">
+                <div class="full-width">
+                    <label class="field-label" for="answerEvaluationChat">待评测回答</label>
+                    <select id="answerEvaluationChat" onchange="loadSelectedAnswerEvaluation()">
+                        <option value="">请先生成或加载问答历史</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="faithfulnessScore">忠实度（1–5）</label>
+                    <select id="faithfulnessScore">
+                        <option value="5">5 · 完全有证据支持</option>
+                        <option value="4">4 · 基本忠实</option>
+                        <option value="3">3 · 部分依据不足</option>
+                        <option value="2">2 · 明显偏离证据</option>
+                        <option value="1">1 · 基本无依据</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="completenessScore">完整性（1–5）</label>
+                    <select id="completenessScore">
+                        <option value="5">5 · 完整回答</option>
+                        <option value="4">4 · 遗漏很少</option>
+                        <option value="3">3 · 部分遗漏</option>
+                        <option value="2">2 · 关键内容缺失</option>
+                        <option value="1">1 · 未解决问题</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="citationCorrect">引用是否正确</label>
+                    <select id="citationCorrect">
+                        <option value="true">正确</option>
+                        <option value="false">错误</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="hallucination">是否存在幻觉</label>
+                    <select id="hallucination">
+                        <option value="false">没有</option>
+                        <option value="true">存在</option>
+                    </select>
+                </div>
+                <div class="full-width">
+                    <label class="field-label" for="answerEvaluationNotes">评测备注</label>
+                    <textarea id="answerEvaluationNotes" maxlength="2000" placeholder="记录证据支持情况、遗漏或幻觉内容"></textarea>
+                    <button id="saveAnswerEvaluationButton" onclick="saveAnswerEvaluation()">保存回答评测</button>
+                </div>
+            </div>
+            <div id="answerEvaluationResult" class="status">正在加载回答质量指标……</div>
+        </section>
+
+        <section class="card evaluation-card">
+            <h2>RAG 检索评测</h2>
+            <p class="card-description">
+                为真实文档标注“问题—正确文本块”，再对比关键词、RRF 混合检索与 CrossEncoder 重排序。指标来自实际运行，不使用示例成绩。
+            </p>
+
+            <div class="evaluation-form">
+                <div>
+                    <label class="field-label" for="evaluationDocument">评测文档</label>
+                    <select id="evaluationDocument" onchange="loadEvaluationChunks()"></select>
+                </div>
+                <div>
+                    <label class="field-label" for="evaluationChunk">正确答案所在文本块</label>
+                    <select id="evaluationChunk"></select>
+                </div>
+                <div>
+                    <label class="field-label" for="evaluationCategory">问题类别</label>
+                    <select id="evaluationCategory">
+                        <option value="fact">事实题</option>
+                        <option value="method">方法题</option>
+                        <option value="multi_hop">多跳题</option>
+                        <option value="summary">总结题</option>
+                        <option value="unanswerable">不可回答题</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="evaluationAnswerable">文档能否回答</label>
+                    <select id="evaluationAnswerable" onchange="toggleEvaluationAnswerability()">
+                        <option value="true">可回答</option>
+                        <option value="false">不可回答（应拒答）</option>
+                    </select>
+                </div>
+                <div class="full-width">
+                    <label class="field-label" for="evaluationQuestion">真实问题</label>
+                    <input id="evaluationQuestion" type="text" maxlength="500" placeholder="例如：介质之间距离不超过多少时判定导通？">
+                    <button id="saveEvaluationButton" onclick="saveEvaluationCase()">保存评测问题</button>
+                </div>
+            </div>
+
+            <div id="evaluationCases" class="status">正在加载评测集……</div>
+            <button id="runEvaluationButton" onclick="runRetrievalEvaluation()">运行 Top-5 对比评测</button>
+            <div id="evaluationResult" class="result">评测结果会显示在这里</div>
+        </section>
+    </main>
 
     <script>
+        let activeKnowledgeBaseId = null;
+        let activeMembershipRole = null;
+        let currentPrincipal = null;
+        let retryableIngestionJobId = null;
+
+        function apiFetch(resource, options = {}) {
+            const headers = new Headers(options.headers || {});
+            const apiKey = sessionStorage.getItem("zhidaku_api_key");
+            if (apiKey) headers.set("X-API-Key", apiKey);
+            if (activeKnowledgeBaseId) {
+                headers.set("X-Knowledge-Base-ID", String(activeKnowledgeBaseId));
+            }
+            return fetch(resource, {...options, headers});
+        }
+
+        async function loadKnowledgeBases() {
+            const select = document.getElementById("knowledgeBaseSelect");
+            const status = document.getElementById("workspaceStatus");
+            document.getElementById("apiKeyInput").value = sessionStorage.getItem("zhidaku_api_key") || "";
+            try {
+                const [baseResponse, meResponse] = await Promise.all([
+                    apiFetch("/knowledge-bases", {cache: "no-store"}),
+                    apiFetch("/auth/me", {cache: "no-store"})
+                ]);
+                const bases = await baseResponse.json();
+                const me = await meResponse.json();
+                if (!baseResponse.ok) throw new Error(bases.detail || "知识库加载失败");
+                if (!meResponse.ok) throw new Error(me.detail || "身份校验失败");
+                const previous = sessionStorage.getItem("zhidaku_knowledge_base_id");
+                select.innerHTML = "";
+                for (const item of bases.knowledge_bases || []) {
+                    const option = select.appendChild(document.createElement("option"));
+                    option.value = item.id;
+                    option.dataset.role = item.membership_role;
+                    option.textContent = `${item.name} · ${item.membership_role}`;
+                }
+                if (!select.options.length) throw new Error("当前用户没有可访问的知识库");
+                if (previous && [...select.options].some(option => option.value === previous)) {
+                    select.value = previous;
+                }
+                activeKnowledgeBaseId = Number(select.value);
+                activeMembershipRole = select.selectedOptions[0]?.dataset.role || null;
+                currentPrincipal = me;
+                sessionStorage.setItem("zhidaku_knowledge_base_id", String(activeKnowledgeBaseId));
+                updateAccessControls();
+                status.textContent = `${me.display_name}（${me.platform_role}）｜所有文档、问答和评测均隔离在当前知识库。`;
+            } catch (error) {
+                activeKnowledgeBaseId = null;
+                select.innerHTML = "<option value=''>无法访问知识库</option>";
+                status.textContent = `访问失败：${error.message}`;
+                throw error;
+            }
+        }
+
+        function saveApiKey() {
+            const value = document.getElementById("apiKeyInput").value.trim();
+            if (value) sessionStorage.setItem("zhidaku_api_key", value);
+            else sessionStorage.removeItem("zhidaku_api_key");
+            window.location.reload();
+        }
+
+        async function switchKnowledgeBase() {
+            const select = document.getElementById("knowledgeBaseSelect");
+            activeKnowledgeBaseId = Number(select.value);
+            activeMembershipRole = select.selectedOptions[0]?.dataset.role || null;
+            updateAccessControls();
+            sessionStorage.setItem("zhidaku_knowledge_base_id", String(activeKnowledgeBaseId));
+            await Promise.all([
+                loadDocumentVersions(),
+                loadHistory(),
+                loadEvaluationWorkspace(),
+                loadGenerationEvaluationWorkspace()
+            ]);
+        }
+
+        function updateAccessControls() {
+            const isAdmin = currentPrincipal?.platform_role === "admin";
+            const canManage = isAdmin || activeMembershipRole === "owner";
+            document.getElementById("createUserButton").hidden = !isAdmin;
+            document.getElementById("manageMembersButton").hidden = !canManage;
+        }
+
+        async function createPlatformUser() {
+            const username = window.prompt("请输入用户名（建议使用英文、数字或短横线）：");
+            if (!username?.trim()) return;
+            const displayName = window.prompt("请输入显示名称：");
+            if (!displayName?.trim()) return;
+            const platformRole = window.prompt("平台角色：admin 或 member", "member")?.trim().toLowerCase();
+            if (!platformRole) return;
+            try {
+                const response = await apiFetch("/users", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        username: username.trim(),
+                        display_name: displayName.trim(),
+                        platform_role: platformRole
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || "创建用户失败");
+                try {
+                    await navigator.clipboard.writeText(data.api_key);
+                } catch (_) {
+                    // 非安全上下文可能无法访问剪贴板，弹窗仍会展示密钥。
+                }
+                window.alert(`用户已创建。请立即保存以下 API Key（仅展示一次）：\n\n${data.api_key}`);
+                document.getElementById("workspaceStatus").textContent = `用户 ${data.username} 已创建；API Key 已尝试复制到剪贴板。`;
+            } catch (error) {
+                document.getElementById("workspaceStatus").textContent = `创建用户失败：${error.message}`;
+            }
+        }
+
+        async function manageMembers() {
+            const status = document.getElementById("workspaceStatus");
+            try {
+                const listResponse = await apiFetch(`/knowledge-bases/${activeKnowledgeBaseId}/members`, {cache: "no-store"});
+                const listData = await listResponse.json();
+                if (!listResponse.ok) throw new Error(listData.detail || "成员列表加载失败");
+                const summary = (listData.members || [])
+                    .map(member => `${member.username}（${member.membership_role}）`)
+                    .join("、") || "暂无成员";
+                const username = window.prompt(`当前成员：${summary}\n\n请输入要添加或修改的用户名：`);
+                if (!username?.trim()) return;
+                const role = window.prompt("成员角色：owner、editor 或 viewer", "viewer")?.trim().toLowerCase();
+                if (!role) return;
+                const response = await apiFetch(`/knowledge-bases/${activeKnowledgeBaseId}/members`, {
+                    method: "PUT",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({username: username.trim(), membership_role: role})
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || "成员更新失败");
+                status.textContent = `${data.display_name} 已设置为 ${data.membership_role}。`;
+            } catch (error) {
+                status.textContent = `成员管理失败：${error.message}`;
+            }
+        }
+
+        async function createKnowledgeBase() {
+            const name = window.prompt("请输入新知识库名称：");
+            if (!name?.trim()) return;
+            const status = document.getElementById("workspaceStatus");
+            try {
+                const response = await apiFetch("/knowledge-bases", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({name: name.trim(), description: ""})
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || "创建知识库失败");
+                sessionStorage.setItem("zhidaku_knowledge_base_id", String(data.id));
+                await loadKnowledgeBases();
+                await switchKnowledgeBase();
+                status.textContent = `已创建并切换到“${data.name}”。`;
+            } catch (error) {
+                status.textContent = `创建失败：${error.message}`;
+            }
+        }
+
+        async function uploadDocument() {
+            const fileInput = document.getElementById("fileInput");
+            const uploadButton = document.getElementById("uploadButton");
+            const resultBox = document.getElementById("uploadResult");
+
+            if (!fileInput.files.length) {
+                resultBox.textContent = "请先选择 PDF、DOCX、TXT 或 Markdown 文件";
+                return;
+            }
+
+            const formData = new FormData();
+            for (const file of fileInput.files) {
+                formData.append("files", file);
+            }
+
+            uploadButton.disabled = true;
+            uploadButton.textContent = "正在提交……";
+            resultBox.textContent = `正在提交 ${fileInput.files.length} 份文档……`;
+
+            try {
+                const response = await apiFetch("/documents/upload-batch", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "上传失败");
+                }
+
+                uploadButton.textContent = "后台处理中……";
+                resultBox.textContent = `任务已创建：${data.job_id}\n正在读取处理进度……`;
+                const finishedJob = await pollIngestionJob(data.job_id, resultBox);
+                retryableIngestionJobId = finishedJob.failed_files > 0
+                    ? data.job_id
+                    : null;
+                document.getElementById("retryJobButton").hidden = !retryableIngestionJobId;
+                fileInput.value = "";
+                await Promise.all([loadDocumentVersions(), loadEvaluationDocuments()]);
+            } catch (error) {
+                resultBox.textContent = `上传失败：${error.message}`;
+            } finally {
+                uploadButton.disabled = false;
+                uploadButton.textContent = "上传文档";
+            }
+        }
+
+        async function retryLastIngestionJob() {
+            if (!retryableIngestionJobId) return;
+            const button = document.getElementById("retryJobButton");
+            const resultBox = document.getElementById("uploadResult");
+            button.disabled = true;
+            try {
+                const response = await apiFetch(
+                    `/ingestion-jobs/${encodeURIComponent(retryableIngestionJobId)}/retry`,
+                    {method: "POST"}
+                );
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || "任务重试失败");
+                button.hidden = true;
+                const finishedJob = await pollIngestionJob(retryableIngestionJobId, resultBox);
+                if (finishedJob.failed_files === 0) retryableIngestionJobId = null;
+                button.hidden = !retryableIngestionJobId;
+                await Promise.all([loadDocumentVersions(), loadEvaluationDocuments()]);
+            } catch (error) {
+                resultBox.textContent += `\n重试失败：${error.message}`;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function pollIngestionJob(jobId, resultBox) {
+            const terminalStatuses = new Set(["completed", "partial_failed", "failed"]);
+            while (true) {
+                const response = await apiFetch(`/ingestion-jobs/${encodeURIComponent(jobId)}`, {
+                    cache: "no-store"
+                });
+                const job = await response.json();
+                if (!response.ok) {
+                    throw new Error(job.detail || "无法读取上传进度");
+                }
+
+                resultBox.textContent = formatIngestionJob(job);
+                if (terminalStatuses.has(job.status)) {
+                    return job;
+                }
+                await wait(1000);
+            }
+        }
+
+        function formatIngestionJob(job) {
+            const statusLabels = {
+                queued: "排队中",
+                processing: "处理中",
+                retrying: "等待自动重试",
+                completed: "已完成",
+                partial_failed: "部分失败",
+                failed: "失败"
+            };
+            const stageLabels = {
+                queued: "等待处理",
+                parsing: "正在解析",
+                storing: "正在分块并入库",
+                indexing: "正在建立向量索引",
+                retry_wait: "等待自动重试",
+                completed: "完成",
+                failed: "失败"
+            };
+            const lines = [
+                `批量任务：${statusLabels[job.status] || job.status}`,
+                `总计 ${job.total_files} 份；成功 ${job.completed_files} 份；失败 ${job.failed_files} 份。`
+            ];
+            for (const item of job.items || []) {
+                let detail = `${item.ordinal}. ${item.filename} — ${stageLabels[item.stage] || item.stage}`;
+                if (item.attempt_count) {
+                    detail += `（尝试 ${item.attempt_count}/${item.max_attempts}）`;
+                }
+                if (item.chunk_count !== null && item.chunk_count !== undefined) {
+                    detail += `（${item.chunk_count} 个文本块）`;
+                }
+                if (item.error_message) {
+                    detail += `\n   ${item.error_message}`;
+                }
+                lines.push(detail);
+            }
+            return lines.join("\n");
+        }
+
+        function wait(milliseconds) {
+            return new Promise(resolve => setTimeout(resolve, milliseconds));
+        }
+
+        async function loadDocumentVersions() {
+            const listBox = document.getElementById("documentVersions");
+            const baseSelect = document.getElementById("versionBaseDocument");
+            const resultBox = document.getElementById("versionResult");
+            try {
+                const response = await apiFetch("/documents", {cache: "no-store"});
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.detail || "文档版本加载失败");
+                }
+                const documents = data.documents || [];
+                baseSelect.innerHTML = "";
+                for (const item of documents) {
+                    const option = baseSelect.appendChild(document.createElement("option"));
+                    option.value = item.id;
+                    option.textContent = `${item.filename} · v${item.version_number}${item.is_current ? " · 当前" : ""}`;
+                }
+                if (!documents.length) {
+                    baseSelect.innerHTML = "<option value=''>请先上传一份文档</option>";
+                    listBox.innerHTML = "";
+                    resultBox.textContent = "尚无文档版本。";
+                    return;
+                }
+                const groups = new Map();
+                for (const item of documents) {
+                    if (!groups.has(item.document_group_id)) groups.set(item.document_group_id, []);
+                    groups.get(item.document_group_id).push(item);
+                }
+                listBox.innerHTML = [...groups.values()].map(versions => {
+                    versions.sort((a, b) => b.version_number - a.version_number);
+                    return `<div class="version-group">${versions.map(item => `
+                        <div class="version-row">
+                            <div>
+                                <strong>${escapeHtml(item.filename)}</strong>
+                                ${item.is_current ? '<span class="current-badge">当前检索版本</span>' : ''}
+                                <div class="version-meta">v${item.version_number} · ${item.chunk_count} 个文本块${item.version_label ? ` · ${escapeHtml(item.version_label)}` : ""}</div>
+                            </div>
+                            ${item.is_current ? "" : `<button onclick="activateDocumentVersion(${Number(item.id)})">切换为当前版</button>`}
+                        </div>`).join("")}</div>`;
+                }).join("");
+                resultBox.textContent = `共 ${groups.size} 组文档、${documents.length} 个版本；问答只检索每组的当前版本。`;
+            } catch (error) {
+                resultBox.textContent = `版本加载失败：${error.message}`;
+            }
+        }
+
+        async function uploadDocumentVersion() {
+            const documentId = document.getElementById("versionBaseDocument").value;
+            const fileInput = document.getElementById("versionFileInput");
+            const labelInput = document.getElementById("versionLabel");
+            const button = document.getElementById("versionUploadButton");
+            const resultBox = document.getElementById("versionResult");
+            if (!documentId || !fileInput.files.length) {
+                resultBox.textContent = "请选择基础版本和一份新版本文件。";
+                return;
+            }
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+            if (labelInput.value.trim()) formData.append("version_label", labelInput.value.trim());
+            button.disabled = true;
+            resultBox.textContent = "正在提交新版本……";
+            try {
+                const response = await apiFetch(`/documents/${encodeURIComponent(documentId)}/versions`, {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || "新版本上传失败");
+                const job = await pollIngestionJob(data.job_id, resultBox);
+                if (job.status === "failed") throw new Error(job.items?.[0]?.error_message || "新版本处理失败");
+                fileInput.value = "";
+                labelInput.value = "";
+                await Promise.all([loadDocumentVersions(), loadEvaluationDocuments()]);
+            } catch (error) {
+                resultBox.textContent = `新版本上传失败：${error.message}`;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function activateDocumentVersion(documentId) {
+            const resultBox = document.getElementById("versionResult");
+            resultBox.textContent = "正在切换当前检索版本……";
+            try {
+                const response = await apiFetch(`/documents/${encodeURIComponent(documentId)}/current`, {method: "PUT"});
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || "版本切换失败");
+                await loadDocumentVersions();
+                resultBox.textContent = `已切换到 ${data.filename}（v${data.version_number}），后续问答只检索此版本。`;
+            } catch (error) {
+                resultBox.textContent = `版本切换失败：${error.message}`;
+            }
+        }
+
         async function askQuestion() {
-            const question = document.getElementById("question").value.trim();
+            const questionInput = document.getElementById("question");
+            const askButton = document.getElementById("askButton");
             const answerBox = document.getElementById("answer");
+            const sourceBox = document.getElementById("source");
+            const evidenceBox = document.getElementById("evidence");
+
+            const question = questionInput.value.trim();
 
             if (!question) {
                 answerBox.textContent = "请输入问题";
                 return;
             }
 
-            answerBox.textContent = "正在思考，请稍候……";
+            askButton.disabled = true;
+            askButton.textContent = "AI 思考中……";
+            answerBox.textContent = "正在检索知识库并生成回答……";
+            sourceBox.textContent = "";
+            evidenceBox.innerHTML = "";
 
-            const response = await fetch(
-                `/ask?question=${encodeURIComponent(question)}`
-            );
+            try {
+                const response = await apiFetch(
+                    `/ask?question=${encodeURIComponent(question)}`
+                );
 
-            const data = await response.json();
+                const data = await response.json();
 
-            answerBox.textContent =
-                data.answer +
-                "\n\n来源：" +
-                (data.sources || []).join("、");
+                if (!response.ok) {
+                    throw new Error(data.detail || "问答失败");
+                }
+
+                answerBox.innerHTML = renderAnswerWithCitations(
+                    data.answer || "没有生成有效回答"
+                );
+
+                if (data.sources && data.sources.length) {
+                    const citationLabels = {
+                        verified: "引用已校验",
+                        abstained: "已安全拒答",
+                        missing: "缺少引用",
+                        invalid: "引用无效"
+                    };
+                    sourceBox.textContent =
+                        `检索模式：${data.retrieval_mode || "未知"} ｜ ` +
+                        `参考来源：${data.sources.join("、")}` +
+                        ` ｜ ${citationLabels[data.citation_status] || data.citation_status || "引用状态未知"}` +
+                        (data.retrieval_warning ? ` ｜ ${data.retrieval_warning}` : "");
+                } else if (data.abstained && data.answerability) {
+                    const score = Number(data.answerability.score);
+                    const threshold = Number(data.answerability.threshold);
+                    const reasonLabels = {
+                        missing_answer_shape: "相关资料中缺少所问的具体数值或实体",
+                        explicit_absence: "资料明确说明该信息未提供",
+                        relevance_below_threshold: "相关性低于可靠回答阈值",
+                        no_results: "没有检索到证据"
+                    };
+                    const reason = reasonLabels[data.answerability.reason];
+                    sourceBox.textContent = reason
+                        ? `系统已拒答：${reason}`
+                        : Number.isFinite(score) && Number.isFinite(threshold)
+                            ? `系统已拒答：${data.answerability.signal} 得分 ${score.toFixed(3)}，低于阈值 ${threshold.toFixed(3)}`
+                            : "系统已拒答：没有检索到足够证据";
+                }
+
+                if (data.evidence && data.evidence.length) {
+                    evidenceBox.innerHTML = `
+                        <details${data.citations && data.citations.length ? " open" : ""}>
+                            <summary>查看本次回答的引用证据（${data.evidence.length} 条）</summary>
+                            ${data.evidence.map(item => `
+                                <div id="evidence-reference-${Number(item.reference)}" class="evidence-item${item.cited ? " cited" : ""}">
+                                    <strong><span class="evidence-reference">[资料 ${Number(item.reference)}]</span>${escapeHtml(item.filename)} · ${escapeHtml(formatEvidenceLocator(item))} · 第 ${item.chunk_index} 段</strong><br>
+                                    ${escapeHtml(item.content)}
+                                </div>
+                            `).join("")}
+                        </details>
+                    `;
+                }
+
+                if (data.telemetry) {
+                    const tokenTotal = Number(data.telemetry.prompt_tokens || 0) + Number(data.telemetry.completion_tokens || 0);
+                    sourceBox.textContent += ` ｜ 总耗时 ${Number(data.telemetry.total_latency_ms || 0).toFixed(1)} ms ｜ Token ${tokenTotal} ｜ 重试 ${Number(data.telemetry.retry_count || 0)} 次`;
+                }
+
+                await Promise.all([loadHistory(), loadGenerationEvaluationWorkspace()]);
+            } catch (error) {
+                answerBox.textContent = `问答失败：${error.message}`;
+            } finally {
+                askButton.disabled = false;
+                askButton.textContent = "开始提问";
+            }
         }
-        async function uploadDocument() {
-    const fileInput = document.getElementById("fileInput");
-    const resultBox = document.getElementById("uploadResult");
 
-    if (!fileInput.files.length) {
-        resultBox.textContent = "请选择一个 TXT 文件";
-        return;
-    }
+        function renderAnswerWithCitations(answer) {
+            return escapeHtml(answer).replace(
+                /\[资料\s*(\d+)\s*\]/g,
+                (_, reference) => {
+                    const safeReference = Number(reference);
+                    return `<button type="button" class="citation-link" onclick="focusEvidence(${safeReference})">[资料 ${safeReference}]</button>`;
+                }
+            );
+        }
 
-    const formData = new FormData();
-    formData.append("file", fileInput.files[0]);
+        function formatEvidenceLocator(item) {
+            const parts = [];
+            if (item.page_number !== null && item.page_number !== undefined) {
+                parts.push(`第 ${item.page_number} 页`);
+            }
+            if (item.heading_path) {
+                parts.push(item.heading_path);
+            }
+            return parts.length ? parts.join(" · ") : "页码未知";
+        }
 
-    resultBox.textContent = "正在上传……";
+        function focusEvidence(reference) {
+            const target = document.getElementById(`evidence-reference-${Number(reference)}`);
+            if (!target) {
+                return;
+            }
+            const details = target.closest("details");
+            if (details) {
+                details.open = true;
+            }
+            document.querySelectorAll(".evidence-item.focused").forEach(item => {
+                item.classList.remove("focused");
+            });
+            target.classList.add("focused");
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+            window.setTimeout(() => target.classList.remove("focused"), 1800);
+        }
 
-    const response = await fetch("/documents/upload", {
-        method: "POST",
-        body: formData
-    });
+        async function loadHistory() {
+            const historyBox = document.getElementById("history");
+            historyBox.textContent = "正在加载历史记录……";
 
-    const data = await response.json();
+            try {
+                const response = await apiFetch("/history");
+                const data = await response.json();
 
-    if (response.ok) {
-        resultBox.textContent =
-            `上传成功并自动处理：${data.filename}，共 ${data.chunk_count} 个文本块。`;
+                if (!data.history || !data.history.length) {
+                    historyBox.textContent = "暂无问答记录";
+                    updateAnswerEvaluationOptions([]);
+                    return;
+                }
 
-    } else {
-        resultBox.textContent =
-            `上传失败：${data.detail || "未知错误"}`;
-    }
-}
-async function loadHistory() {
-    const historyBox = document.getElementById("history");
+                updateAnswerEvaluationOptions(data.history);
 
-    const response = await fetch("/history");
-    const data = await response.json();
+                historyBox.innerHTML = data.history.map(item => `
+                    <div class="history-item">
+                        <div class="history-question">
+                            问题：${escapeHtml(item.question)}
+                        </div>
+                        <div class="history-answer">
+                            ${escapeHtml(item.answer)}
+                        </div>
+                        <div class="citation-status">
+                            ${item.abstained
+                                ? "已安全拒答"
+                                : item.citation_status === "verified"
+                                    ? `引用已校验：${(item.citations || []).map(citation => `[资料 ${Number(citation.reference)}] ${escapeHtml(citation.filename)}${citation.page_number ? ` 第 ${Number(citation.page_number)} 页` : ""}`).join("；")}`
+                                    : `引用状态：${escapeHtml(item.citation_status || "legacy")}`}
+                        </div>
+                        <div class="citation-status">
+                            ${item.total_latency_ms !== null && item.total_latency_ms !== undefined
+                                ? `总耗时 ${Number(item.total_latency_ms).toFixed(1)} ms · Token ${Number(item.total_tokens || 0)} · 引用重试 ${Number(item.retry_count || 0)} 次`
+                                : "旧记录暂无耗时与 Token 数据"}
+                        </div>
+                        <button class="history-action" onclick="selectAnswerForEvaluation(${Number(item.id)})">评测这条回答</button>
+                        <div class="history-time">
+                            ${escapeHtml(item.created_at)}
+                        </div>
+                    </div>
+                `).join("");
+            } catch (error) {
+                historyBox.textContent =
+                    `历史记录加载失败：${error.message}`;
+            }
+        }
 
-    if (!data.history.length) {
-        historyBox.textContent = "暂无问答记录";
-        return;
-    }
+        let answerEvaluationsByChat = new Map();
 
-    historyBox.innerHTML = data.history.map(item => `
-        <div style="margin-top: 16px; padding: 12px; background: #f5f5f5;">
-            <strong>问题：</strong>${item.question}<br>
-            <strong>答案：</strong>${item.answer}<br>
-            <small>${item.created_at}</small>
-        </div>
-    `).join("");
-}
+        function updateAnswerEvaluationOptions(history) {
+            const select = document.getElementById("answerEvaluationChat");
+            const previous = select.value;
+            select.innerHTML = "";
+            if (!history.length) {
+                select.innerHTML = '<option value="">暂无可评测回答</option>';
+                return;
+            }
+            for (const item of history) {
+                const option = select.appendChild(document.createElement("option"));
+                option.value = item.id;
+                option.textContent = `#${item.id} ${item.question.slice(0, 70)}`;
+            }
+            if ([...select.options].some(option => option.value === previous)) {
+                select.value = previous;
+            }
+            loadSelectedAnswerEvaluation();
+        }
+
+        function selectAnswerForEvaluation(chatId) {
+            document.getElementById("answerEvaluationChat").value = String(chatId);
+            loadSelectedAnswerEvaluation();
+            document.getElementById("generationEvaluationCard").scrollIntoView({behavior: "smooth"});
+        }
+
+        function loadSelectedAnswerEvaluation() {
+            const chatId = Number(document.getElementById("answerEvaluationChat").value);
+            const existing = answerEvaluationsByChat.get(chatId);
+            document.getElementById("faithfulnessScore").value = String(existing?.faithfulness_score || 5);
+            document.getElementById("completenessScore").value = String(existing?.completeness_score || 5);
+            document.getElementById("citationCorrect").value = String(existing?.citation_correct ?? true);
+            document.getElementById("hallucination").value = String(existing?.hallucination ?? false);
+            document.getElementById("answerEvaluationNotes").value = existing?.notes || "";
+        }
+
+        async function loadGenerationEvaluationWorkspace() {
+            const metricBox = document.getElementById("generationMetrics");
+            try {
+                const [summaryResponse, evaluationsResponse] = await Promise.all([
+                    apiFetch("/evaluations/generation-summary", {cache: "no-store"}),
+                    apiFetch("/answer-evaluations", {cache: "no-store"})
+                ]);
+                const summary = await summaryResponse.json();
+                const evaluations = await evaluationsResponse.json();
+                if (!summaryResponse.ok || !evaluationsResponse.ok) {
+                    throw new Error(summary.detail || evaluations.detail || "回答评测加载失败");
+                }
+                answerEvaluationsByChat = new Map(
+                    (evaluations.evaluations || []).map(item => [Number(item.chat_id), item])
+                );
+                loadSelectedAnswerEvaluation();
+                metricBox.innerHTML = `
+                    ${metricCard("引用合规率", formatNullablePercent(summary.verified_citation_rate))}
+                    ${metricCard("安全响应率", formatNullablePercent(summary.safe_response_rate))}
+                    ${metricCard("P95 总延迟", formatNullableNumber(summary.p95_total_latency_ms, " ms"))}
+                    ${metricCard("累计 Token", Number(summary.total_tokens || 0).toLocaleString())}
+                    ${metricCard("平均忠实度", formatNullableNumber(summary.average_faithfulness_score, " / 5"))}
+                    ${metricCard("平均完整性", formatNullableNumber(summary.average_completeness_score, " / 5"))}
+                    ${metricCard("人工引用准确率", formatNullablePercent(summary.citation_accuracy))}
+                    ${metricCard("人工幻觉率", formatNullablePercent(summary.hallucination_rate))}
+                `;
+                document.getElementById("answerEvaluationResult").textContent =
+                    `自动追踪 ${summary.trace_count} 条，人工评测 ${summary.human_evaluation_count} 条。`;
+            } catch (error) {
+                metricBox.innerHTML = "";
+                document.getElementById("answerEvaluationResult").textContent = `指标加载失败：${error.message}`;
+            }
+        }
+
+        async function saveAnswerEvaluation() {
+            const chatId = Number(document.getElementById("answerEvaluationChat").value);
+            const resultBox = document.getElementById("answerEvaluationResult");
+            const button = document.getElementById("saveAnswerEvaluationButton");
+            if (!chatId) {
+                resultBox.textContent = "请先选择一条问答记录。";
+                return;
+            }
+            button.disabled = true;
+            try {
+                const response = await apiFetch(`/answer-evaluations/${chatId}`, {
+                    method: "PUT",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        faithfulness_score: Number(document.getElementById("faithfulnessScore").value),
+                        completeness_score: Number(document.getElementById("completenessScore").value),
+                        citation_correct: document.getElementById("citationCorrect").value === "true",
+                        hallucination: document.getElementById("hallucination").value === "true",
+                        notes: document.getElementById("answerEvaluationNotes").value.trim()
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.detail || "评测保存失败");
+                }
+                resultBox.textContent = "回答评测已保存，指标已重新计算。";
+                await loadGenerationEvaluationWorkspace();
+            } catch (error) {
+                resultBox.textContent = `保存失败：${error.message}`;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        function metricCard(label, value) {
+            return `<div class="metric-card">${escapeHtml(label)}<strong>${escapeHtml(value)}</strong></div>`;
+        }
+
+        function formatNullablePercent(value) {
+            return value === null || value === undefined ? "—" : `${(Number(value) * 100).toFixed(1)}%`;
+        }
+
+        function formatNullableNumber(value, suffix = "") {
+            return value === null || value === undefined ? "—" : `${Number(value).toFixed(1)}${suffix}`;
+        }
+
+        async function loadEvaluationWorkspace() {
+            await Promise.all([loadEvaluationDocuments(), loadEvaluationCases()]);
+        }
+
+        async function loadEvaluationDocuments() {
+            const documentSelect = document.getElementById("evaluationDocument");
+            try {
+                const response = await apiFetch("/documents");
+                const data = await response.json();
+                documentSelect.innerHTML = "";
+                for (const documentItem of data.documents || []) {
+                    const option = documentSelect.appendChild(document.createElement("option"));
+                    option.value = documentItem.id;
+                    option.textContent = documentItem.filename;
+                }
+                await loadEvaluationChunks();
+            } catch (error) {
+                documentSelect.innerHTML = "<option>文档加载失败</option>";
+            }
+        }
+
+        async function loadEvaluationChunks() {
+            const documentId = document.getElementById("evaluationDocument").value;
+            const chunkSelect = document.getElementById("evaluationChunk");
+            if (!documentId) {
+                chunkSelect.innerHTML = "<option>请先上传文档</option>";
+                return;
+            }
+            chunkSelect.innerHTML = "<option>正在加载文本块……</option>";
+            try {
+                const response = await apiFetch(`/documents/${encodeURIComponent(documentId)}/chunks`);
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.detail || "文本块加载失败");
+                }
+                chunkSelect.innerHTML = "";
+                for (const chunk of data.chunks || []) {
+                    const option = chunkSelect.appendChild(document.createElement("option"));
+                    option.value = chunk.id;
+                    const preview = chunk.content.replace(/\s+/g, " ").slice(0, 90);
+                    option.textContent = `第 ${chunk.chunk_index} 块：${preview}`;
+                }
+            } catch (error) {
+                chunkSelect.innerHTML = "<option>文本块加载失败</option>";
+            }
+        }
+
+        function toggleEvaluationAnswerability() {
+            const answerable = document.getElementById("evaluationAnswerable").value === "true";
+            document.getElementById("evaluationDocument").disabled = !answerable;
+            document.getElementById("evaluationChunk").disabled = !answerable;
+            if (!answerable) {
+                document.getElementById("evaluationCategory").value = "unanswerable";
+            }
+        }
+
+        async function saveEvaluationCase() {
+            const questionInput = document.getElementById("evaluationQuestion");
+            const chunkId = Number(document.getElementById("evaluationChunk").value);
+            const category = document.getElementById("evaluationCategory").value;
+            const answerable = document.getElementById("evaluationAnswerable").value === "true";
+            const button = document.getElementById("saveEvaluationButton");
+            const question = questionInput.value.trim();
+            if (!question || (answerable && !chunkId)) {
+                document.getElementById("evaluationResult").textContent = answerable
+                    ? "请填写问题并选择正确文本块。"
+                    : "请填写不可回答问题。";
+                return;
+            }
+            button.disabled = true;
+            try {
+                const response = await apiFetch("/evaluation-cases", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        question,
+                        chunk_ids: answerable ? [chunkId] : [],
+                        category,
+                        answerable
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.detail || "保存失败");
+                }
+                questionInput.value = "";
+                document.getElementById("evaluationResult").textContent = "评测问题已保存。";
+                await loadEvaluationCases();
+            } catch (error) {
+                document.getElementById("evaluationResult").textContent = `保存失败：${error.message}`;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function loadEvaluationCases() {
+            const caseBox = document.getElementById("evaluationCases");
+            try {
+                const response = await apiFetch("/evaluation-cases", {cache: "no-store"});
+                const data = await response.json();
+                if (!data.cases || !data.cases.length) {
+                    caseBox.textContent = "暂无评测问题，请先标注至少一条。";
+                    return;
+                }
+                caseBox.innerHTML = data.cases.map(item => {
+                    const sources = item.relevant_sources.map(source =>
+                        `${escapeHtml(source.filename)} · 第 ${source.chunk_index} 块`
+                    ).join("、");
+                    const categoryLabels = {
+                        fact: "事实题",
+                        method: "方法题",
+                        multi_hop: "多跳题",
+                        summary: "总结题",
+                        unanswerable: "不可回答题"
+                    };
+                    const label = categoryLabels[item.category] || item.category;
+                    const sourceLabel = item.answerable ? sources : "应拒答：文档中没有答案";
+                    return `
+                        <div class="evaluation-case">
+                            <div><strong>[${escapeHtml(label)}] ${escapeHtml(item.question)}</strong><br><small>${sourceLabel}</small></div>
+                            <button onclick="deleteEvaluationCase(${item.id})">删除</button>
+                        </div>
+                    `;
+                }).join("");
+            } catch (error) {
+                caseBox.textContent = `评测集加载失败：${error.message}`;
+            }
+        }
+
+        async function deleteEvaluationCase(caseId) {
+            if (!window.confirm("确定删除这条评测问题吗？")) {
+                return;
+            }
+            const response = await apiFetch(`/evaluation-cases/${caseId}`, {method: "DELETE"});
+            const data = await response.json();
+            if (!response.ok) {
+                document.getElementById("evaluationResult").textContent = data.detail || "删除失败";
+                return;
+            }
+            await loadEvaluationCases();
+        }
+
+        async function runRetrievalEvaluation() {
+            const button = document.getElementById("runEvaluationButton");
+            const resultBox = document.getElementById("evaluationResult");
+            button.disabled = true;
+            button.textContent = "正在运行评测……";
+            resultBox.textContent = "正在使用同一批问题运行关键词、RRF 与 Reranker 三组评测……";
+            try {
+                const response = await apiFetch("/evaluations/retrieval?k=5", {method: "POST"});
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.detail || "评测失败");
+                }
+                resultBox.innerHTML = renderEvaluationReport(data);
+            } catch (error) {
+                resultBox.textContent = `评测失败：${error.message}`;
+            } finally {
+                button.disabled = false;
+                button.textContent = "运行 Top-5 对比评测";
+            }
+        }
+
+        function renderEvaluationReport(report) {
+            const row = (name, metrics) => `
+                <tr>
+                    <td>${name}</td>
+                    <td>${formatPercent(metrics.hit_rate)}</td>
+                    <td>${formatPercent(metrics.recall)}</td>
+                    <td>${metrics.mean_reciprocal_rank.toFixed(3)}</td>
+                    <td>${formatOptionalPercent(metrics.no_answer_accuracy, metrics.no_answer_case_count)}</td>
+                    <td>${metrics.average_latency_ms.toFixed(1)} ms</td>
+                    <td>${metrics.p95_latency_ms.toFixed(1)} ms</td>
+                </tr>`;
+            const misses = report.reranked.cases.filter(item => item.answerable && !item.hit);
+            const refusalFailures = report.reranked.cases.filter(item => !item.answerable && !item.abstained);
+            const fallback = report.reranked.cases.find(
+                item => !item.retrieval_mode.startsWith("hybrid_rrf_reranked")
+            );
+            const missDetails = misses.length
+                ? `<br><strong>Reranker 未命中：</strong><br>${misses.map(item => escapeHtml(item.question)).join("<br>")}`
+                : "<br><strong>Reranker 可回答题本轮全部命中。</strong>";
+            const refusalDetails = refusalFailures.length
+                ? `<br><strong>未能拒答：</strong><br>${refusalFailures.map(item => escapeHtml(item.question)).join("<br>")}`
+                : "<br><strong>不可回答题本轮全部正确拒答。</strong>";
+            const rerankerStatus = fallback
+                ? `<br><strong>Reranker 降级：</strong>${escapeHtml(fallback.warning || fallback.retrieval_mode)}`
+                : "<br><strong>Reranker 状态：</strong>已实际参与全部问题排序。";
+            const cacheHits = report.reranked.cases.reduce(
+                (total, item) => total + (item.diagnostics.reranker_cache_hits || 0), 0
+            );
+            const modelEvaluations = report.reranked.cases.reduce(
+                (total, item) => total + (item.diagnostics.reranker_model_evaluations || 0), 0
+            );
+            const cacheStatus = `<br><strong>重排计算：</strong>缓存命中 ${cacheHits} 对，模型实际计算 ${modelEvaluations} 对。`;
+            const tuning = report.reranked.cases[0]?.diagnostics || {};
+            const tuningStatus = `<br><strong>候选优化：</strong>IDF ${tuning.keyword_idf_enabled ? "已启用" : "已关闭"}，同义词扩展 ${tuning.query_expansion_enabled ? "已启用" : "已关闭"}，候选池 ×${tuning.candidate_multiplier || 3}，相邻块半径 ${tuning.neighbor_expansion_radius || 0}。`;
+            return `
+                <strong>Top-${report.k}，共 ${report.hybrid.case_count} 题：${report.hybrid.answerable_case_count} 道可回答，${report.hybrid.no_answer_case_count} 道不可回答</strong>
+                <table class="metrics-table">
+                    <thead><tr><th>检索方式</th><th>Hit Rate</th><th>Recall</th><th>MRR</th><th>拒答准确率</th><th>平均延迟</th><th>P95</th></tr></thead>
+                    <tbody>
+                        ${row("关键词", report.keyword)}
+                        ${row("混合检索（RRF）", report.hybrid)}
+                        ${row("混合检索 + Reranker", report.reranked)}
+                    </tbody>
+                </table>
+                ${missDetails}${refusalDetails}${rerankerStatus}${cacheStatus}${tuningStatus}`;
+        }
+
+        function formatPercent(value) {
+            return `${(value * 100).toFixed(1)}%`;
+        }
+
+        function formatOptionalPercent(value, caseCount) {
+            return caseCount ? formatPercent(value) : "—";
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        window.addEventListener("DOMContentLoaded", async () => {
+            try {
+                await loadKnowledgeBases();
+            } catch (_) {
+                return;
+            }
+            await Promise.all([
+                loadHistory(),
+                loadDocumentVersions(),
+                loadEvaluationWorkspace(),
+                loadGenerationEvaluationWorkspace()
+            ]);
+        });
     </script>
-
 </body>
 </html>

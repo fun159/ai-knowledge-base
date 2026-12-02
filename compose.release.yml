@@ -1,0 +1,75 @@
+name: zhidaku-release
+
+x-logging: &bounded-logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ai_knowledge_base
+      MYSQL_USER: zhidaku
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=tcp --host=127.0.0.1
+          --user="$$MYSQL_USER" --database="$$MYSQL_DATABASE"
+          --execute="SELECT 1 FROM users WHERE username = 'local-admin'" >/dev/null
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 24
+    restart: unless-stopped
+    logging: *bounded-logs
+
+  app:
+    build: .
+    environment:
+      DATABASE_HOST: db
+      DATABASE_USER: zhidaku
+      DATABASE_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD}
+      DATABASE_NAME: ai_knowledge_base
+      AUTH_REQUIRED: "true"
+      BOOTSTRAP_ADMIN_API_KEY: ${BOOTSTRAP_ADMIN_API_KEY:?Set BOOTSTRAP_ADMIN_API_KEY}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?Set DEEPSEEK_API_KEY}
+      RAG_RETRIEVAL_MODE: ${RAG_RETRIEVAL_MODE:-hybrid}
+      RERANKER_MODE: ${RERANKER_MODE:-cross_encoder}
+      CHROMA_PATH: /data/chroma
+      HF_HOME: /data/huggingface
+      INGESTION_SPOOL_PATH: /data/ingestion-spool
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    volumes:
+      - chroma:/data/chroma
+      - models:/data/huggingface
+      - spool:/data/ingestion-spool
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=4).close()"
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+    restart: unless-stopped
+    logging: *bounded-logs
+
+volumes:
+  mysql:
+  chroma:
+  models:
+  spool:

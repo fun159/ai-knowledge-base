@@ -8,8 +8,15 @@ services:
       - .env
     environment:
       DATABASE_URL: mysql+pymysql://root:123456@db:3306/ai_knowledge_base
+      CHROMA_PATH: /data/chroma
+      HF_HOME: /data/huggingface
+      INGESTION_SPOOL_PATH: /data/ingestion-spool
     depends_on:
       - db
+    volumes:
+      - chroma_data:/data/chroma
+      - model_cache:/data/huggingface
+      - ingestion_spool:/data/ingestion-spool
     restart: unless-stopped
 
   db:
@@ -27,3 +34,6 @@ services:
 
 volumes:
   mysql_data:
+  chroma_data:
+  model_cache:
+  ingestion_spool:

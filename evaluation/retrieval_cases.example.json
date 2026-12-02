@@ -1,0 +1,20 @@
+[
+  {
+    "question": "FastAPI 是什么？",
+    "relevant_sources": [
+      {
+        "filename": "backend.md",
+        "chunk_index": 1
+      }
+    ]
+  },
+  {
+    "question": "系统如何部署？",
+    "relevant_sources": [
+      {
+        "filename": "deployment.md",
+        "chunk_index": 2
+      }
+    ]
+  }
+]

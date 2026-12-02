@@ -2,6 +2,10 @@
 __pycache__/
 *.pyc
 .env
+.env.release
 data/
 .idea/
 .vscode/
+.pytest_cache/
+tmp/
+.formula-cache/

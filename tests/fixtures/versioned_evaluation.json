@@ -1,0 +1,11 @@
+{
+  "cases": [
+    {
+      "question": "旧版内容是什么？",
+      "answerable": true,
+      "relevant_sources": [
+        {"filename": "guide.pdf", "chunk_index": 1}
+      ]
+    }
+  ]
+}
